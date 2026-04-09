@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Logs — Data Lakehouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="app-body">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">Data<span>Lakehouse</span></span>
+    </div>
+    <div class="sidebar-role-badge">
+      <span class="role-badge {{ role }}">
+        {% if role == 'admin' %}🔑{% elif role == 'manager' %}👔{% else %}🎓{% endif %}
+        {{ role | upper }}
+      </span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/dashboard" class="nav-item">
+        <span class="nav-icon">🏛️</span> Dashboard
+      </a>
+      <a href="/query" class="nav-item">
+        <span class="nav-icon">🔍</span> Query Tables
+      </a>
+      <a href="/audit" class="nav-item active">
+        <span class="nav-icon">📜</span> Audit Logs
+      </a>
+    </nav>
+    <a href="/logout" class="sidebar-logout">⏻ Logout</a>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">📜 Audit Logs</h1>
+        <p class="page-sub">Live access event records — every query is logged</p>
+      </div>
+      <div class="header-time" id="clock"></div>
+    </header>
+
+    <section class="section">
+      <div class="audit-log-container">
+        {% if logs %}
+          <div class="log-header">
+            <span>Showing last {{ logs | length }} entries (newest first)</span>
+            <span class="log-filepath">logs/audit_log.txt</span>
+          </div>
+          {% for line in logs %}
+            {% if line.strip() %}
+              <div class="log-line
+                {{ 'log-success' if 'SUCCESS' in line else '' }}
+                {{ 'log-denied' if 'DENIED' in line else '' }}
+                {{ 'log-session' if 'SESSION' in line else '' }}
+              ">
+                {{ line.strip() }}
+              </div>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <div class="log-empty">
+            <span>📂 No audit log entries found yet. Query some tables to generate logs.</span>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const clock = document.getElementById('clock');
+    function updateClock() {
+      if (clock) clock.textContent = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>

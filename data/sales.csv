@@ -1,0 +1,13 @@
+id,region,product,revenue,quarter
+1,North America,Widget A,250000,Q1
+2,Europe,Widget B,180000,Q1
+3,Asia Pacific,Widget C,320000,Q1
+4,North America,Widget A,275000,Q2
+5,Europe,Widget B,195000,Q2
+6,Asia Pacific,Widget C,350000,Q2
+7,Latin America,Widget D,110000,Q1
+8,Middle East,Widget E,95000,Q1
+9,North America,Widget B,210000,Q3
+10,Europe,Widget A,165000,Q3
+11,Asia Pacific,Widget B,300000,Q3
+12,Latin America,Widget A,125000,Q2

@@ -1,0 +1,83 @@
+{
+  "roles": {
+    "admin": {
+      "description": "System administrator with full unrestricted access to all data.",
+      "tables": {
+        "employees": {
+          "access": true,
+          "allowed_columns": ["id", "name", "department", "salary", "email"],
+          "row_filter": null
+        },
+        "sales": {
+          "access": true,
+          "allowed_columns": ["id", "region", "product", "revenue", "quarter"],
+          "row_filter": null
+        }
+      }
+    },
+    "manager": {
+      "description": "Department manager with access to employees in their own department and all sales data, but cannot see salaries.",
+      "tables": {
+        "employees": {
+          "access": true,
+          "allowed_columns": ["id", "name", "department", "email"],
+          "row_filter": {
+            "column": "department",
+            "operator": "equals",
+            "value": "Engineering"
+          }
+        },
+        "sales": {
+          "access": true,
+          "allowed_columns": ["id", "region", "product", "revenue", "quarter"],
+          "row_filter": null
+        }
+      }
+    },
+    "intern": {
+      "description": "Intern with very limited read-only access. Can only view basic employee info in their department. No access to sales data.",
+      "tables": {
+        "employees": {
+          "access": true,
+          "allowed_columns": ["id", "name", "department"],
+          "row_filter": {
+            "column": "department",
+            "operator": "equals",
+            "value": "Engineering"
+          }
+        },
+        "sales": {
+          "access": false,
+          "allowed_columns": [],
+          "row_filter": null
+        }
+      }
+    }
+  },
+  "table_registry": {
+    "employees": {
+      "file_path": "data/employees.csv",
+      "description": "Employee master data table",
+      "schema": {
+        "id": "integer",
+        "name": "string",
+        "department": "string",
+        "salary": "integer",
+        "email": "string"
+      },
+      "classification": "CONFIDENTIAL"
+    },
+    "sales": {
+      "file_path": "data/sales.csv",
+      "description": "Sales transactions table",
+      "schema": {
+        "id": "integer",
+        "region": "string",
+        "product": "string",
+        "revenue": "integer",
+        "quarter": "string"
+      },
+      "classification": "INTERNAL"
+    }
+  }
+}

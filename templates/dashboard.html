@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Data Lakehouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="app-body">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">Data<span>Lakehouse</span></span>
+    </div>
+
+    <div class="sidebar-role-badge">
+      <span class="role-badge {{ role }}">
+        {% if role == 'admin' %}🔑{% elif role == 'manager' %}👔{% else %}🎓{% endif %}
+        {{ role | upper }}
+      </span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="/dashboard" class="nav-item active">
+        <span class="nav-icon">🏛️</span> Dashboard
+      </a>
+      <a href="/query" class="nav-item">
+        <span class="nav-icon">🔍</span> Query Tables
+      </a>
+      <a href="/audit" class="nav-item">
+        <span class="nav-icon">📜</span> Audit Logs
+      </a>
+    </nav>
+
+    <a href="/logout" class="sidebar-logout">⏻ Logout</a>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Welcome to the Lakehouse</h1>
+        <p class="page-sub">Authenticated as <strong>{{ role | upper }}</strong> · {{ policies.roles[role].description }}</p>
+      </div>
+      <div class="header-time" id="clock"></div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}{% endif %}
+    {% endwith %}
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">🗄️</div>
+        <div class="stat-value">{{ table_info | length }}</div>
+        <div class="stat-label">Total Tables</div>
+      </div>
+      <div class="stat-card accent-green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">{{ table_info | selectattr('accessible') | list | length }}</div>
+        <div class="stat-label">Accessible Tables</div>
+      </div>
+      <div class="stat-card accent-red">
+        <div class="stat-icon">🔒</div>
+        <div class="stat-value">{{ table_info | rejectattr('accessible') | list | length }}</div>
+        <div class="stat-label">Restricted Tables</div>
+      </div>
+      <div class="stat-card accent-purple">
+        <div class="stat-icon">🛡️</div>
+        <div class="stat-value">3</div>
+        <div class="stat-label">Security Layers</div>
+      </div>
+    </div>
+
+    <!-- Tables Overview -->
+    <section class="section">
+      <h2 class="section-title">📊 Table Access Overview</h2>
+      <div class="table-cards-grid">
+        {% for t in table_info %}
+        <div class="table-access-card {{ 'accessible' if t.accessible else 'denied' }}">
+          <div class="tac-header">
+            <span class="tac-name">{{ t.name | upper }}</span>
+            <span class="tac-badge {{ 'accessible' if t.accessible else 'denied' }}">
+              {{ '✅ Accessible' if t.accessible else '🔒 Restricted' }}
+            </span>
+          </div>
+          <p class="tac-desc">{{ t.description }}</p>
+          <div class="tac-footer">
+            <span class="classification {{ t.classification | lower }}">{{ t.classification }}</span>
+            {% if t.accessible %}
+            <a href="/query?table={{ t.name }}" class="btn-sm">Query →</a>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Security Policy Details -->
+    <section class="section">
+      <h2 class="section-title">🔐 Your Security Policy</h2>
+      <div class="policy-grid">
+        {% for table_name, table_policy in policies.roles[role].tables.items() %}
+        <div class="policy-card">
+          <div class="policy-table-name">{{ table_name | upper }}</div>
+          <div class="policy-detail">
+            <span class="policy-label">Access:</span>
+            <span class="{{ 'text-green' if table_policy.access else 'text-red' }}">
+              {{ '✅ Granted' if table_policy.access else '❌ Denied' }}
+            </span>
+          </div>
+          {% if table_policy.access %}
+          <div class="policy-detail">
+            <span class="policy-label">Visible Columns:</span>
+            <span class="text-cyan">{{ table_policy.allowed_columns | join(', ') }}</span>
+          </div>
+          <div class="policy-detail">
+            <span class="policy-label">Row Filter:</span>
+            {% if table_policy.row_filter %}
+            <span class="text-yellow">⚙ {{ table_policy.row_filter.column }} {{ table_policy.row_filter.operator }} "{{ table_policy.row_filter.value }}"</span>
+            {% else %}
+            <span class="text-muted">None (all rows)</span>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const clock = document.getElementById('clock');
+    function updateClock() {
+      clock.textContent = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>

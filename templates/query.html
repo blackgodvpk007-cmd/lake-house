@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Query Tables — Data Lakehouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="app-body">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">Data<span>Lakehouse</span></span>
+    </div>
+    <div class="sidebar-role-badge">
+      <span class="role-badge {{ role }}">
+        {% if role == 'admin' %}🔑{% elif role == 'manager' %}👔{% else %}🎓{% endif %}
+        {{ role | upper }}
+      </span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/dashboard" class="nav-item">
+        <span class="nav-icon">🏛️</span> Dashboard
+      </a>
+      <a href="/query" class="nav-item active">
+        <span class="nav-icon">🔍</span> Query Tables
+      </a>
+      <a href="/audit" class="nav-item">
+        <span class="nav-icon">📜</span> Audit Logs
+      </a>
+    </nav>
+    <a href="/logout" class="sidebar-logout">⏻ Logout</a>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">🔍 Query Tables</h1>
+        <p class="page-sub">Select a table to view data filtered by your access policy</p>
+      </div>
+    </header>
+
+    <!-- Table selector -->
+    <section class="section">
+      <h2 class="section-title">Select a Table</h2>
+      <form method="GET" action="/query" class="table-selector-form">
+        <div class="table-btn-group">
+          {% for t in tables %}
+          <button type="submit" name="table" value="{{ t }}"
+            class="table-select-btn {{ 'active' if selected_table == t else '' }}">
+            📊 {{ t | upper }}
+          </button>
+          {% endfor %}
+        </div>
+      </form>
+    </section>
+
+    {% if selected_table %}
+
+      {% if error_msg %}
+      <!-- Access Denied Block -->
+      <section class="section">
+        <div class="denied-block">
+          <div class="denied-icon">🚫</div>
+          <h3 class="denied-title">Access Denied</h3>
+          <p class="denied-message">{{ error_msg }}</p>
+          <div class="denied-meta">
+            <span>Role: <strong>{{ role | upper }}</strong></span>
+            <span>Table: <strong>{{ selected_table | upper }}</strong></span>
+          </div>
+        </div>
+      </section>
+
+      {% else %}
+      <!-- Access Metadata -->
+      <section class="section">
+        <h2 class="section-title">📋 Access Summary — {{ selected_table | upper }}</h2>
+        <div class="meta-grid">
+          <div class="meta-item">
+            <div class="meta-label">Classification</div>
+            <div class="meta-value classification {{ metadata.classification | lower }}">
+              {{ metadata.classification }}
+            </div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Total Rows in Table</div>
+            <div class="meta-value">{{ metadata.total_rows_in_table }}</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Rows Visible to You</div>
+            <div class="meta-value text-green">{{ metadata.rows_visible }}</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Columns Visible</div>
+            <div class="meta-value text-cyan">{{ metadata.columns_visible | join(', ') }}</div>
+          </div>
+          {% if metadata.columns_hidden %}
+          <div class="meta-item">
+            <div class="meta-label">Hidden Columns 🔒</div>
+            <div class="meta-value text-red">{{ metadata.columns_hidden | join(', ') }}</div>
+          </div>
+          {% endif %}
+          {% if metadata.row_filter %}
+          <div class="meta-item">
+            <div class="meta-label">Row Filter Applied</div>
+            <div class="meta-value text-yellow">⚙ {{ metadata.row_filter }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- Data Table -->
+      <section class="section">
+        <h2 class="section-title">📊 Query Results</h2>
+        {% if result_data %}
+        <div class="data-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                {% for col in metadata.columns_visible %}
+                <th>{{ col }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in result_data %}
+              <tr>
+                {% for col in metadata.columns_visible %}
+                <td>{{ row[col] }}</td>
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="table-footnote">Showing {{ result_data | length }} row(s) based on your access policy</p>
+        {% else %}
+        <p class="text-muted">No data returned.</p>
+        {% endif %}
+      </section>
+      {% endif %}
+
+    {% endif %}
+  </main>
+
+</body>
+</html>

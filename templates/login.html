@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Lakehouse — Secure Access</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <div class="login-bg">
+    <div class="particles" id="particles"></div>
+
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-icon">⬡</div>
+        <h1 class="logo-text">Data<span>Lakehouse</span></h1>
+      </div>
+
+      <p class="login-subtitle">Secure Fine-Grained Access Control System</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="/login">
+        <label class="form-label">Select IAM Role to Authenticate</label>
+        <div class="role-cards">
+          {% for role in roles %}
+          <label class="role-card" for="role-{{ role }}">
+            <input type="radio" id="role-{{ role }}" name="role" value="{{ role }}" required>
+            <div class="role-card-inner">
+              <span class="role-icon">
+                {% if role == 'admin' %}🔑
+                {% elif role == 'manager' %}👔
+                {% else %}🎓{% endif %}
+              </span>
+              <div>
+                <div class="role-name">{{ role | upper }}</div>
+                <div class="role-desc">{{ role_descriptions[role] | truncate(60) }}</div>
+              </div>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="btn-primary">
+          <span>Authenticate &amp; Enter Lakehouse</span>
+          <span class="btn-arrow">→</span>
+        </button>
+      </form>
+
+      <p class="login-footer">
+        IAM-simulated authentication · All access is logged and audited
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // Particle background
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.cssText = `
+        left: ${Math.random() * 100}%;
+        top: ${Math.random() * 100}%;
+        width: ${Math.random() * 4 + 1}px;
+        height: ${Math.random() * 4 + 1}px;
+        animation-delay: ${Math.random() * 6}s;
+        animation-duration: ${Math.random() * 4 + 4}s;
+      `;
+      container.appendChild(p);
+    }
+
+    // Role card selection highlight
+    document.querySelectorAll('.role-card input').forEach(input => {
+      input.addEventListener('change', () => {
+        document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+        input.closest('.role-card').classList.add('selected');
+      });
+    });
+  </script>
+</body>
+</html>
